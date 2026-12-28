@@ -1,0 +1,91 @@
+version: 2
+
+models:
+  - name: fact_dostave
+    columns:
+      - name: delivery_id
+        data_tests:
+          - unique
+          - not_null
+      - name: payment_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["1", "2", "3"]
+
+      - name: kasni
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+
+  - name: dim_zona
+    columns:
+      - name: zona_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_kurirska_sluzba
+    columns:
+      - name: sluzba_key
+        data_tests:
+          - unique
+          - not_null        
+
+  - name: fact_mesecne_dostave_po_zoni
+    description: " Jedan red je jedan mesec i jedna zona preuzimanja. Incremental model: Prvim pokretanjem se napravi tabela, a svakim sledecim se ne prave duplikati jer se vrsi Merge po kljucu mesec_key i zona_key, tako sto se postojeci redovi azuriraju a novi (sa vecim mesecom od postojeceg poslednjeg u tabeli) se dodaju."
+    columns:
+      - name: mesec_key
+        description: "Mesec preuzimanja paketa, u formatu YYYY-MM."
+      - name: zona_key
+        description: "Zona preuzimanja."     
+      - name: broj_dostava
+        description: "Ukupan broj dostava u zoni tog meseca."
+      - name: ukupna_udaljenost_km
+        description: "Zbir predjenog puta svih dostava u kilometrima."
+      - name: prosecna_udaljenost_km
+        description: "prosecan put jedne dostave, u kilometrima na dve decimale."  
+
+  - name: agg_dostave_po_nacinu_placanja
+    description: "Jedan red je jedan nacin placanja."
+    columns:
+      - name: payment_type
+        description: "Nacin placanja (1-3)."
+      - name: broj_dostava
+        description: "Broj dostava placeno tim nacinom."     
+      - name: ukupna_vrednost
+        description: "Zbir vrednosti porudzbina placeno tim nacinom."
+      - name: prosecna_vrednost_dostave
+        description: "Prosecna vrednost porudzbine u jednoj dostavi."
+      - name: procenat_u_ukupnom_broju
+        description: "U procentima udeo ovoh nacina placanja u ukupnom broju dostava."      
+
+  - name: agg_vrednost_po_sluzbi
+    description: "Jedan red je jedna kurirska sluzba."
+    columns:
+      - name: naziv
+        description: "Naziv kurirske sluzbe iz dim_kurirska_sluzba. Nepoznato ako je nema"           
+      - name: broj_dostava
+        description: "Ukupan broj dostava sluzbe." 
+      - name: ukupna_naknada
+        description: "Ukupan iznos naplacene dostave." 
+      - name: zona_1
+        description: "Broj dostava sluzbe u zoni_1" 
+      - name: zona_2
+        description: "Broj dostava sluzbe u zoni_2" 
+      - name: zona_3
+        description: "Broj dostava sluzbe u zoni_3" 
+
+  - name: agg_dostave_po_zoni
+    description: "Jedan red je jedna zona preuzimanja."
+    columns:
+      - name: zona_key
+        description: "Zona preuzimanja"        
+      - name: broj_dostava
+        description: "Broj dostava preuzetih u toj zoni, sa filterom."      
+      - name: prosecna_vrednost_dostave
+        description: "Prosecna vrednost porudzbine u jednoj dostavi, u dinarima, na dve decimale"              
+      - name: prosecno_trajanje_min
+        description: "Prosecno trajanje dostave, u minutima, na jednu decimalu."      
